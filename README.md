@@ -3,6 +3,8 @@
 Tienda online completa: API REST en **Java 17 + Spring Boot 3.3** y frontend en **HTML, CSS y JavaScript**.
 Trabajo final del curso Backend Java de Talento Tech.
 
+**Demo:** https://techlab-ecommerce.onrender.com (la primera carga puede tardar hasta dos minutos)
+
 - `techlab-ecommerce/`: la API (productos, categorías, usuarios y pedidos).
 - `techlab-frontend/`: la tienda que la consume.
 - `Dockerfile` y `render.yaml`: publican las dos partes como un solo servicio.

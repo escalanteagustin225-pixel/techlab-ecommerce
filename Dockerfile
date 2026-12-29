@@ -13,5 +13,5 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /app/target/ecommerce-api-1.0.0.jar app.jar
 ENV SPRING_PROFILES_ACTIVE=demo
-# Limites para entrar en los 512 MB del plan gratuito
-CMD ["java", "-Xmx256m", "-Xss512k", "-XX:+UseSerialGC", "-jar", "app.jar"]
+# Limites para entrar en los 512 MB del plan gratuito y arrancar mas rapido
+CMD ["java", "-Xmx256m", "-Xss512k", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-jar", "app.jar"]
