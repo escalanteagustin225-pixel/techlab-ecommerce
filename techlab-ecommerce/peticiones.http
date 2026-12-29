@@ -1,0 +1,104 @@
+### TechLab E-commerce API - peticiones de prueba
+### (IntelliJ HTTP Client o extension REST Client de VS Code)
+
+@host = http://localhost:8080
+
+### Listar productos
+GET {{host}}/api/productos
+
+### Buscar producto por nombre
+GET {{host}}/api/productos?nombre=coca
+
+### Detalle de un producto
+GET {{host}}/api/productos/1
+
+### Catalogo polimorfico (muestra herencia)
+GET {{host}}/api/productos/catalogo
+
+### Productos con stock bajo
+GET {{host}}/api/productos/stock-bajo?umbral=10
+
+### Crear producto generico
+POST {{host}}/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Teclado mecanico",
+  "descripcion": "Switches rojos, retroiluminado",
+  "precio": 45000,
+  "categoria": "Tecnologia",
+  "imagen": "https://picsum.photos/seed/teclado/300",
+  "stock": 10
+}
+
+### Crear una Bebida (subclase)
+POST {{host}}/api/productos
+Content-Type: application/json
+
+{
+  "tipo": "BEBIDA",
+  "nombre": "Agua mineral 2L",
+  "precio": 1200,
+  "categoria": "Bebidas",
+  "stock": 30,
+  "volumenLitros": 2.0
+}
+
+### Actualizar precio y stock
+PATCH {{host}}/api/productos/1/precio-stock?precio=26000&stock=20
+
+### Eliminar producto
+DELETE {{host}}/api/productos/1
+
+### Listar categorias
+GET {{host}}/api/categorias
+
+### Crear categoria
+POST {{host}}/api/categorias
+Content-Type: application/json
+
+{ "nombre": "Limpieza", "descripcion": "Productos de limpieza" }
+
+### Listar usuarios
+GET {{host}}/api/usuarios
+
+### Crear usuario
+POST {{host}}/api/usuarios
+Content-Type: application/json
+
+{ "nombre": "Juan Perez", "email": "juan@mail.com" }
+
+### Crear pedido
+POST {{host}}/api/pedidos
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "items": [
+    { "productoId": 2, "cantidad": 3 },
+    { "productoId": 3, "cantidad": 1 }
+  ]
+}
+
+### Pedido con stock insuficiente (deberia dar 400)
+POST {{host}}/api/pedidos
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "items": [
+    { "productoId": 3, "cantidad": 9999 }
+  ]
+}
+
+### Listar pedidos
+GET {{host}}/api/pedidos
+
+### Historial de pedidos del usuario 1
+GET {{host}}/api/usuarios/1/pedidos
+
+### Cambiar estado de un pedido
+PATCH {{host}}/api/pedidos/1/estado
+Content-Type: application/json
+
+{ "estado": "CONFIRMADO" }

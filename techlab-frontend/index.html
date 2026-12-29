@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechLab · Almacén</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ===== Barra superior ===== -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#" data-view="tienda">
+        <span class="brand__mark">◷</span>
+        <span class="brand__name">TechLab</span>
+        <span class="brand__sub">almacén</span>
+      </a>
+
+      <nav class="nav">
+        <button class="nav__link is-active" data-view="tienda">Tienda</button>
+        <button class="nav__link" data-view="pedidos">Pedidos</button>
+        <button class="nav__link" data-view="admin">Administración</button>
+      </nav>
+
+      <button class="cart-btn" id="cartToggle" aria-label="Abrir carrito">
+        <span class="cart-btn__icon">🛒</span>
+        <span class="cart-btn__count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- estado de conexión con la API -->
+  <div class="banner" id="connBanner" hidden></div>
+
+  <main class="container">
+
+    <!-- ============ VISTA TIENDA ============ -->
+    <section class="view" id="view-tienda">
+      <div class="hero">
+        <p class="hero__eyebrow">Almacén de barrio · pedí online</p>
+        <h1 class="hero__title">Lo de siempre, sin hacer la cola.</h1>
+        <p class="hero__lead">Productos frescos y de almacén. Armá tu pedido y lo confirmás en un toque.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <input type="search" id="searchInput" placeholder="Buscar producto…" autocomplete="off" />
+        </div>
+        <div class="chips" id="categoryChips"></div>
+      </div>
+
+      <div class="grid" id="productGrid"></div>
+      <p class="empty" id="productEmpty" hidden>No encontramos productos con ese criterio.</p>
+    </section>
+
+    <!-- ============ VISTA PEDIDOS ============ -->
+    <section class="view" id="view-pedidos" hidden>
+      <h2 class="view__title">Historial de pedidos</h2>
+      <div class="row row--end">
+        <label class="field">
+          <span class="field__label">Cliente</span>
+          <select id="historialUsuario"></select>
+        </label>
+      </div>
+      <div id="historialList" class="orders"></div>
+      <p class="empty" id="historialEmpty" hidden>Este cliente todavía no hizo pedidos.</p>
+    </section>
+
+    <!-- ============ VISTA ADMIN ============ -->
+    <section class="view" id="view-admin" hidden>
+      <h2 class="view__title">Administración</h2>
+      <div class="tabs" id="adminTabs">
+        <button class="tab is-active" data-tab="productos">Productos</button>
+        <button class="tab" data-tab="categorias">Categorías</button>
+        <button class="tab" data-tab="stock">Stock bajo</button>
+      </div>
+
+      <!-- Admin: productos -->
+      <div class="tabpanel" id="tab-productos">
+        <div class="row row--between">
+          <h3 class="panel__title">Catálogo</h3>
+          <button class="btn btn--primary" id="newProductBtn">+ Nuevo producto</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="adminProductTable">
+            <thead>
+              <tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Categoría</th><th class="num">Precio</th><th class="num">Stock</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin: categorías -->
+      <div class="tabpanel" id="tab-categorias" hidden>
+        <div class="row row--between">
+          <h3 class="panel__title">Categorías</h3>
+        </div>
+        <div class="cat-form">
+          <input type="text" id="catNombre" placeholder="Nombre de la categoría" />
+          <input type="text" id="catDesc" placeholder="Descripción (opcional)" />
+          <button class="btn btn--primary" id="addCatBtn">Agregar</button>
+        </div>
+        <ul class="cat-list" id="catList"></ul>
+      </div>
+
+      <!-- Admin: stock bajo -->
+      <div class="tabpanel" id="tab-stock" hidden>
+        <div class="row row--between">
+          <h3 class="panel__title">Productos con stock bajo</h3>
+          <label class="field field--inline">
+            <span class="field__label">Umbral</span>
+            <input type="number" id="umbralInput" value="10" min="0" />
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="stockTable">
+            <thead><tr><th>ID</th><th>Nombre</th><th class="num">Stock</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="empty" id="stockEmpty" hidden>No hay productos por debajo del umbral.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Carrito (drawer) ===== -->
+  <div class="drawer-overlay" id="drawerOverlay" hidden></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Carrito de compras">
+    <div class="drawer__head">
+      <h2 class="drawer__title">Tu pedido</h2>
+      <button class="icon-btn" id="cartClose" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="ticket" id="cartItems"></div>
+    <p class="empty empty--drawer" id="cartEmpty">El carrito está vacío.<br />Sumá productos desde la tienda.</p>
+
+    <div class="drawer__foot">
+      <label class="field">
+        <span class="field__label">Comprás como</span>
+        <select id="checkoutUsuario"></select>
+      </label>
+      <div class="ticket__total">
+        <span>Total</span>
+        <span class="mono" id="cartTotal">$0</span>
+      </div>
+      <button class="btn btn--primary btn--block" id="checkoutBtn" disabled>Realizar pedido</button>
+    </div>
+  </aside>
+
+  <!-- ===== Modal genérico (form de producto) ===== -->
+  <div class="modal" id="productModal" hidden>
+    <div class="modal__card">
+      <div class="modal__head">
+        <h3 id="productModalTitle">Nuevo producto</h3>
+        <button class="icon-btn" id="productModalClose" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="productForm" class="form">
+        <input type="hidden" id="pf-id" />
+        <div class="form__grid">
+          <label class="field"><span class="field__label">Nombre *</span>
+            <input type="text" id="pf-nombre" required /></label>
+          <label class="field"><span class="field__label">Tipo</span>
+            <select id="pf-tipo">
+              <option value="GENERICO">Genérico</option>
+              <option value="BEBIDA">Bebida</option>
+              <option value="COMIDA">Comida</option>
+            </select></label>
+          <label class="field field--full"><span class="field__label">Descripción</span>
+            <input type="text" id="pf-descripcion" /></label>
+          <label class="field"><span class="field__label">Precio *</span>
+            <input type="number" id="pf-precio" min="0" step="0.01" required /></label>
+          <label class="field"><span class="field__label">Stock *</span>
+            <input type="number" id="pf-stock" min="0" required /></label>
+          <label class="field"><span class="field__label">Categoría</span>
+            <input type="text" id="pf-categoria" list="catOptions" />
+            <datalist id="catOptions"></datalist></label>
+          <label class="field"><span class="field__label">Imagen (URL)</span>
+            <input type="url" id="pf-imagen" placeholder="https://…" /></label>
+          <label class="field field--extra" id="pf-volumen-wrap" hidden><span class="field__label">Volumen (litros)</span>
+            <input type="number" id="pf-volumen" min="0" step="0.1" /></label>
+          <label class="field field--extra" id="pf-vencimiento-wrap" hidden><span class="field__label">Vencimiento</span>
+            <input type="date" id="pf-vencimiento" /></label>
+        </div>
+        <div class="form__actions">
+          <button type="button" class="btn" id="productCancel">Cancelar</button>
+          <button type="submit" class="btn btn--primary" id="productSave">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Toasts ===== -->
+  <div class="toasts" id="toasts"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
